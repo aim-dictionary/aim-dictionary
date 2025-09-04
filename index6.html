@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIM Dictionary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ✅ Add Swiper CSS + JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <!-- ✅ Fix CSS placement -->
+  <style>
+    /* Hide arrows by default */
+    .swiper-button-next,
+    .swiper-button-prev {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: rgba(255, 255, 255, 0.8); /* semi-transparent white */
+      transform: scale(0.8); /* shrink size */
+    }
+
+    /* Show arrows only on hover */
+    .swiper:hover .swiper-button-next,
+    .swiper:hover .swiper-button-prev {
+      opacity: 1;
+    }
+  </style>
+</head>
+
+</head>
+<body class="bg-gray-100">
+
+<!-- Sticky Header + Search -->
+<div class="sticky top-0 z-50 shadow">
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-6 flex items-center justify-between">
+    <!-- Left Side (Title + Subtitle) -->
+    <div>
+      <h1 class="text-3xl font-bold">📘 AIM Dictionary</h1>
+      <p class="text-sm opacity-80">Your organizational terminology reference</p>
+    </div>
+
+    <!-- Right Side (Logo) -->
+    <div class="w-32">
+      <img src="images/Mayniladlogo.jpg" alt="Maynilad Logo" class="w-full object-contain">
+    </div>
+  </header>
+
+  <!-- Search and Filter -->
+  <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-4 px-4 py-4 bg-gray-100">
+    <input id="searchInput" type="text" 
+      placeholder="🔍 Search terms..." 
+      class="flex-1 p-3 rounded-xl border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+    <select id="filterType" 
+      class="p-3 rounded-xl border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <option value="">All Types</option>
+      <option value="Department">Department</option>
+      <option value="Section">Section</option>
+      <option value="Term">Term</option>
+      <option value="Software">Software</option>
+      <option value="Meter Observation">Meter Observation</option>
+      <option value="Surveying Type">Surveying Type</option>
+      <option value="Government Agency">Government Agency</option>
+      <option value="Surveying Equipment">Surveying Equipment</option>
+    </select>
+  </div>
+</div>
+
+
+
+
+  <!-- Dictionary Container -->
+  <div id="dictionaryContainer" 
+       class="max-w-5xl mx-auto mt-8 grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 px-4">
+    <!-- Cards will be injected here -->
+  </div>
+
+<script>
+  // Dictionary Data
+  const dictionary = [
+   {
+    acronym: "AIM",
+    fullForm: "Asset Information and Mapping",
+    type: "Department",
+    description: "Handles asset registry, GIS mapping, and infrastructure records.",
+    image1: "images/aim.jpg",
+    image2: "images/aim1.jpg"
+},
+      {
+          acronym: "ADA",
+          fullForm: "Asset Disclosure and Analytics",
+          type: "Section",
+          description: "Analyzes and discloses asset information for transparency.",
+          image: "images/ada.png"
+      },
+      {
+          acronym: "SDS",
+          fullForm: "System and Database Solution",
+          type: "Section",
+          description: "SDS maintains the server",
+          image: "images/sds.jpg"
+      },
+      {
+          acronym: "IOS",
+          fullForm: "Information Operation and Support",
+          type: "Section",
+          description: "IOS digitizes the as-built drawings and uploads them to the server.",
+          image: "images/ios.png"
+      },
+      {
+          acronym: "GMS",
+          fullForm: "Geospatial Mapping and Services",
+          type: "Section",
+          description: "GMS provides operational support for surveys such as topographic surveys, lot surveys, geotagging, drone surveys, bathymetric surveys, and locating appurtenances.",
+          image: "images/gms.png"
+      },
+     
+
+      // ===== Meter Observation =====
+      { acronym: "Broken meter", type: "Meter Observation", description: "Refers to a meter with broken parts.", image: "images/brokenmeter.jpg" },
+      { acronym: "Obstructed meter", type: "Meter Observation", description: "Refers to blocked meters due to obstruction or congestion.", image: "images/obstructedmeter.jpg" },
+      { acronym: "Permanent Disconnection", type: "Meter Observation", description: "The process of permanently disconnecting a meter.", image: "images/meterdisconnect.jpg" },
+      { acronym: "Suspected Illegal", type: "Meter Observation", description: "Refers to meters with indication of illegalities.", image: "images/suspectedillegal.jpg" },
+      { acronym: "Suspected Leak", type: "Meter Observation", description: "Refers to meters with signs of leakage.", image: "images/suspectedleak.jpg" },
+      { acronym: "Temporary Disconnection", type: "Meter Observation", description: "Refers to meters that are temporarily closed.", image: "images/temporarydisconnect.jpg" },
+      { acronym: "Tilted meter", type: "Meter Observation", description: "Refers to a meter in an angular, twisted, or unusual positioning.", image: "images/tilted.jpg" },
+      { acronym: "Worn-out meter", type: "Meter Observation", description: "Refers to unidentifiable meters due to wear and tear.", image: "images/wornout.jpg" },
+
+      // ===== Other Key Terms =====
+      { acronym: "Azimuth", type: "Term", description: "Horizontal angle measured clockwise from a north baseline or meridian.", image: "images/azimuth.jpg" },
+      { acronym: "Backsight", type: "Term", description: "A reading taken on a position of known coordinates.", image: "images/bs.jpg" },
+      { acronym: "Contour", type: "Term", description: "Imaginary line connecting points of equal elevation.", image: "images/contour.jpg" },
+      { acronym: "Digital Elevation Model", type: "Term", description: "(DEM) 3D representation of terrain surface.", image: "images/dem.jpg" },
+      { acronym: "Drone Operator", type: "Term", description: "Individual or entity that owns, rents, or operates UAVs.", image: "images/droneoperator.jpg" },
+      { acronym: "Orthomosaic", type: "Term", description: "a georeferenced, distortion-corrected image created by stitching together multiple overlapping aerial or satellite images. It essentially combines a series of photos into a single, seamless, and accurate representation of a geographic area, where every point on the image corresponds to a specific location on the Earth's surface. ", image: "images/orthomosaic.jpg" },
+      { acronym: "Point Cloud", type: "Term", description: "a set of data points in a three-dimensional coordinate system. Each point in the cloud represents a specific location in space, often with additional attributes like color or intensity, and is used to represent the shape and surface of objects or spaces.", image: "images/pointcloud.jpg" },
+      { acronym: "UAV", fullForm: "Unmanned Aerial Vehicle", type: "Term", description: "Commonly known as Drones – aircraft that operate without a human pilot, crew, or passengers on board. They can be controlled remotely or fly autonomously.", image: "images/uav.jpg" },
+      { acronym: "Base", type: "Term", description: "Serves as a reference station or point; for GPS, this is a virtual reference station network that collect field surveying data.", image: "" },
+      { acronym: "Baseline", type: "Term", description: "A line used as surveying reference.", image: "" },
+      { acronym: "Basemap", type: "Term", description: "A raster map composed of image, mru/survey index boundary and road names.", image: "" },
+      { acronym: "Bearings", type: "Term", description: "Used to indicate angular orientation with respect to a reference point or the earth.", image: "" },
+      { acronym: "Contractor", type: "Term", description: "Any third party entity who performs works or provides good for the company.", image: "" },
+      { acronym: "Assumed Elevation", type: "Term", description: "An arbitrary value assigned to a bench mark to which other work is referenced.", image: "images/noimage.jpg" },
+      { acronym: "Attributes", type: "Term", description: "Graphical and non-graphical data describing characteristics of an object.", image: "" },
+     
+{ acronym: "Early Warning Device", type: "Term", description: "a warning material for a vehicle to avoid accidents", image: "" },
+{ acronym: "Electronic Distance Measurement", type: "Surveying Equipment", description: "A device that measures distance using visible light.", image: "" },
+{ acronym: "Electronic Total Station", type: "Surveying Equipment", description: "A surveying instrument for horizontal angle, vertical angle, and distance measurement.", image: "" },
+{ acronym: "Elevated Water Tank", type: "Term", description: "An elevated storage container for water used for daily consumption, irrigation, fire suppression, chemical manufacturing, etc.", image: "" },
+{ acronym: "Elevation", type: "Term", description: "The distance measured along the direction of gravity above a surface of constant potential.", image: "" },
+{ acronym: "Global Navigation Satellite Systems", type: "Term", description: "A generic term for satellite navigation systems that provide autonomous geospatial positioning with global coverage.", image: "" },
+{ acronym: "Global Orbiting Navigation Satellite System", type: "Term", description: "A satellite radio navigation system financed by the soviet commonwealth.", image: "" },
+{ acronym: "Global Positioning System", type: "Term", description: "A satellite-based navigation system that provides location and time information.", image: "" },
+{ acronym: "Global System for Mobile Communications", type: "Term", description: "an open, digital cellular technology used for transmitting mobile voice and data services.", image: "" },
+{ acronym: "Grid", type: "Term", description: "A crisscross pattern of equally spaced horizontal and vertical lines used to designate the coordinate system", image: "" },
+{ acronym: "Ground Control Points", type: "Term", description: "Ground Control Points (GCPs) are precisely surveyed points on the ground with known geographic coordinates. They are used in photogrammetry and remote sensing to improve the accuracy of mapping and surveying by linking image data to real-world coordinates.", image: "" },
+{ acronym: "Benchmark", type: "Term", description: "A benchmark is a permanent mark established at a known elevation. Its primary purpose is to serve as a reference for determining the elevations of other points in a survey. Think of it as a starting point for measuring height. Benchmarks are crucial for projects that require precise vertical control, such as construction, flood studies, and topographic mapping. The elevation of a benchmark is typically determined relative to a vertical datum, such as mean sea level.", image: "" },
+{ acronym: "Control Points", type: "Term", description: "A control point is a more general term for a point with accurately known geodetic coordinates. These coordinates can be horizontal (latitude and longitude or northing and easting), vertical (elevation), or both. Control points form the framework for a survey, ensuring that all measurements are tied to a common, accurate coordinate system.", image: "" },
+{ acronym: "Job Order", type: "Term", description: "A document containing the details of a work to be done in the field.", image: "" },
+{ acronym: "Leveling", type: "Surveying Type", description: "Identifier of varying elevation between points.", image: "" },
+{ acronym: "Line Of Sight", type: "Term", description: "a line from an observer's standpoint to another distant point with no obstructed vision.", image: "" },
+{ acronym: "Measuring Wheel", type: "Surveying Equipment", description: "A circular device used to measure distance.", image: "" },
+{ acronym: "Meter Observation", type: "Meter Observation", description: "GSM-generated report containing details and issues regarding field observed meters.", image: "" },
+{ acronym: "Meter Reading Unit", type: "Term", description: "A bounded area with group of accounts arranged in sequence for meter reading purposes.", image: "" },
+{ acronym: "Meter Reference", type: "Term", description: "Sequential numbering of meters for every MRU Boundary; unique only for a specified MRU Boundary.", image: "" },
+{ acronym: "Meter Set Assembly", type: "Term", description: "The manner by which a meter is being assembled. Types: Banking, Clustering, Individual (1A1, 1A2, etc..)", image: "" },
+{ acronym: "Meter Tagging", type: "Term", description: "The process of geographically tagging meter location.", image: "" },
+{ acronym: "Personal Protective Equipment", type: "Term", description: "Protective equipment and clothing to prevent workplace hazards.", image: "" },
+{ acronym: "Philippine Active Geodetic Network", type: "Term", description: "A network of operating geodetic reference stations that provide real-time, high precision geographic position data to users via the internet.", image: "" },
+{ acronym: "Precision", type: "Term", description: "A quality associated with the refinement of instruments and measurements, indicated by the degree of uniformity and repeatability of observation.", image: "" },
+{ acronym: "Premise Tagging", type: "Surveying Type", description: "The process of geographically capturing the customer's location.", image: "" },
+{ acronym: "Readability", type: "Term", description: "Condition of a meter referring to how it can be read easily.", image: "" },
+{ acronym: "Real Time Kinematic Global Navigation Satellite System", type: "Term", description: "A satellite navigation system used to enhance the precision of position data derived from satellite-based positioning systems.", image: "" },
+{ acronym: "Remote Sensing", type: "Term", description: "The science of obtaining information about an object or physical environment using data that has been acquired with a device that is not in contact with the object or environment.", image: "" },
+{ acronym: "Parcellary Mapping", type: "Term", description: "a detailed map that shows the boundaries and dimensions of individual land parcels within a specific area, often including information about ownership and land ", image: "" },
+{ acronym: "Satellite Imagery", type: "Term", description: "images of the Earth's surface captured by sensors on satellites orbiting our planet", image: "" },
+{ acronym: "Remotely Piloted Aircraft", type: "Surveying Equipment", description: "an unmanned aircraft which is piloted from a remote pilot station.", image: "" },
+{ acronym: "Visual Line of Sight(VLOS)", type: "Term", description: "an operation in which the remote pilot of RPA observer maintains direct unaided visual contact with the remotely piloted aircraft.", image: "" },
+{ acronym: "P.S concrete monument", type: "Term", description: "Also known as 'Mohon' refers to a cemented marker, specifically a cylindrical concrete monument, that indicates a private land survey. The abbreviation 'P.S.' stands for 'Private Survey,' meaning the land was surveyed by a private geodetic engineer. These monuments are used to permanently mark boundary corners of a lot or parcel of land.", image: "images/ps.jpg" },
+{ acronym: "Digital Terrain Model", type: "Term", description: "(DTM) A digital representation of the Earth's bare ground surface, excluding any features like buildings or vegetation. It focuses solely on the topography and elevation of the terrain. Think of it as a digital map of the underlying ground, devoid of any surface objects.", image: "" },
+{ acronym: "Orthorectification", type: "Term", description: "The process of correcting distortions in aerial or satellite images, specifically those caused by sensor tilt, terrain relief, and the Earth's curvature. The goal is to create an image where each pixel accurately represents its corresponding location on the ground, with a uniform scale, similar to a map. This allows for accurate measurements of distances, areas, and angles directly from the image.", image: "" },
+{ acronym: "Datasets", type: "Term", description: "A container that holds related feature classes, all sharing the same spatial reference (coordinate system) and geographic extent. It's essentially a way to organize and manage feature classes, especially when they have topological relationships or are part of a larger system like a network or parcel fabric.", image: "" },
+{ acronym: "Control points", type: "Term", description: "Specific, precisely known locations used as references in various fields like surveying, mapping, and computer-aided design. They serve as a foundation for establishing accurate spatial relationships between other points or objects. Essentially, they are stable, identifiable points with known coordinates, crucial for ensuring consistency and accuracy in a given system or project.", image: "" },
+{ acronym: "Datasets", type: "Term", description: "is a collection of data.", image: "" },
+{ acronym: "Feature datasets", type: "Term", description: "fixed, identifiable points with known coordinates that serve as reference locations for other measurements and calculations.", image: "" },
+
+
+
+
+      // ===== Government Agencies =====
+      { acronym: "MWSS", fullForm: "Metropolitan Waterworks and Sewerage System", type: "Government Agency", description: "Agency in charge of water privatization in NCR.", image: "images/mwss.jpg" },
+      { acronym: "NAMRIA", fullForm: "National Mapping Resource Information Authority", type: "Government Agency", description: "Responsible for surveying and mapping land/water resources in the Philippines.", image: "images/namria.jpg" },
+      { acronym: "CAAP", fullForm: "Civil Aviation Authority of the Philippines", type: "Government Agency", description: "National aviation authority responsible for civil aviation policies.", image: "images/caap.jpg" },
+      { acronym: "PCAR", fullForm: "Philippine Civil Aviation Regulations", type: "Government Agency", description: "Regulations for the use of Remotely Piloted Aircraft (RPA).", image: "images/pcar.jpg" },
+
+      // ===== Software =====
+       { acronym: "Trimble Access", type: "Software", description: "Field software for professional surveyors with support for surveys and 3D scanning.", image: "images/trimbleaccess.jpg" },
+      { acronym: "Trimble Business Center", type: "Software", description: "Processes and manages geospatial data for land surveying and construction.", image: "images/tbc.jpg" },
+      { acronym: "3D Survey", type: "Software", description: "a type of photogrammetry or geospatial software that processes 2D images and LiDAR data to create professional, accurate 3D models, point clouds, orthophotos, and digital terrain models.", image: "images/3dsurvey.jpg" },
+      { acronym: "QGIS", type: "Software", description: "An open-source GIS software for creating, editing, visualizing, and analyzing spatial data.", image: "https://upload.wikimedia.org/wikipedia/commons/9/91/QGIS_logo_new.svg" },
+
+      // ===== Surveying Equipment =====
+      { acronym: "Trimble TSC 7", type: "Surveying Equipment", description: "is a powerful, rugged, handheld device that combines the functionality of a survey controller, a tablet computer, and a laptop for construction and geospatial professionals.", image: "images/tsc7.jpg" },
+      { acronym: "Trimble R780", type: "Surveying Equipment", description: "also known as Base/Rover. is a robust, versatile GNSS Smart Antenna designed for surveying and construction, functioning as either a base station or a rover system. It utilizes advanced Trimble R-Track technology to support multiple satellite systems like GPS, GLONASS, Galileo, QZSS, and BeiDou, providing high-accuracy positioning and improved uptime, even in challenging environments. The unit is compact and rugged, integrating a GNSS receiver, antenna, and communication technologies like Wi-Fi, Bluetooth, and dual-band radios for flexible and reliable fieldwork..", image: "images/r780.jpg" },
+      { acronym: "Leica ETS 6", type: "Surveying Equipment", description: "a type of manual total station, a surveying instrument used for precise measurements in land surveying, construction, and other geospatial applications. A line of instruments designed for medium to high-accuracy tasks.", image: "images/ts.jpg" },
+      { acronym: "DJI Phantom 4 RTK", type: "Surveying Equipment", description: "The Phantom 4 RTK is a specialized DJI drone designed for high-precision surveying, mapping, and data acquisition, offering centimeter-level accuracy through its integrated RTK (Real Time Kinematics) positioning system.", image: "images/phantom.jpg" },
+      { acronym: "DJI Matrice 350", type: "Surveying Equipment", description: "a high-performance, professional-grade drone designed for a variety of commercial and industrial applications.", image: "images/matrice350.jpg" },
+      { acronym: "DJI Matrice 4E", type: "Surveying Equipment", description: "a compact, multi-sensor flagship drone released in 2025 as part of the Matrice 4 Series, specifically designed for geospatial applications such as surveying, mapping, construction, and mining. It builds upon the foundation of the Mavic 3 Enterprise, offering significant enhancements in precision, efficiency, and intelligence", image: "images/matrice4E.jpg" },
+      { acronym: "Prism", type: "Surveying Equipment", description: "a prism (also known as a target) is a retro-reflective or corner-reflector device used with electronic distance measurement (EDM) instruments like total stations. It reflects the infrared beam emitted by the EDM, allowing the instrument to calculate precise distances and angles. Essentially, prisms act as targets that bounce the signal back to the instrument, enabling accurate measurements.", image: "images/prism.jpg" },
+
+
+
+
+
+       // ===== Surveying Types =====
+      { acronym: "Construction Survey", type: "Surveying Type", description: "also known as engineering surveying, is the process of gathering and analyzing spatial data to guide the planning, design, and construction of buildings, roads, and other infrastructure. It involves staking out reference points, measuring elevations and dimensions, and creating detailed maps to ensure projects are built according to specifications.", image: "images/constructionsurvey.jpg" },
+      { acronym: "Control Survey", type: "Surveying Type", description: "Establishes accurate horizontal and vertical positions of arbitrary reference points. A type of survey where accurate arbitrary horizontal and vertical positions are used as the reference point.", image: "images/cs.jpg" },
+      { acronym: "Geodetic Surveying", type: "Surveying Type", description: "Survey that accounts for the earth’s curvature with high accuracy, covering large areas.", image: "images/controlsurvey.jpg" },
+      { acronym: "Hydrographic Survey", type: "Surveying Type", description: "Surveying method conducted on bodies of water for navigation or construction.", image: "images/hydrosurvey.jpg" },
+      { acronym: "Land Survey", type: "Surveying Type", description: "Conducted to identify a property’s boundaries.", image: "images/landsurvey.jpg" },
+      { acronym: "Photogrammetric Survey", type: "Surveying Type", description: "Uses photograph measurements to determine object positions.", image: "images/photosurvey.jpg" },
+      { acronym: "Plane Surveying", type: "Surveying Type", description: "Assumes the surface is flat; used for small areas (<300 sq mi).", image: "images/planesurvey.jpg" },
+      { acronym: "Route Survey", type: "Surveying Type", description: "A route survey is an example of the preliminary investigation and data collection for large linear construction projects like roads, railways, or pipelines, involving detailed mapping of a chosen path, including topography, geology, existing features, and soil conditions to ensure proper design and construction.", image: "images/routesurvey.jpg" },
+      { acronym: "Topographic Survey", type: "Surveying Type", description: "a detailed measurement and mapping process that captures a property's natural and man-made features, including ground elevation, contours, and features like buildings, roads, trees, and utility lines.", image: "images/toposurvey.jpg" },
+      { acronym: "Geo – Location", type: "Surveying Type", description: "A surveying procedure for observing and validating customer meters and premises.", image: "images/geolocation.jpg" },
+      { acronym: "Geo – Tagging", type: "Surveying Type", description: "A surveying procedure for observing and validating underground assets.", image: "images/geotagging.jpg" },
+      { acronym: "Stake out", type: "Surveying Type", description: "The process of marking specific locations on the ground according to a design or plan. This involves transferring the coordinates of objects, boundaries, or features from a map or plan onto the physical landscape, ensuring accurate placement during construction. Essentially, it's about translating a digital or paper design into a real-world, physical representation on the site.", image: "" },
+
+
+];
+
+
+
+  // Function to display dictionary
+   function initDictionary(filterText = "", filterType = "") {
+    const container = document.getElementById("dictionaryContainer");
+    container.innerHTML = "";
+
+    const filtered = dictionary.filter(item => {
+      const matchesText =
+        item.acronym.toLowerCase().includes(filterText) ||
+        (item.fullForm && item.fullForm.toLowerCase().includes(filterText)) ||
+        item.type.toLowerCase().includes(filterText) ||
+        item.description.toLowerCase().includes(filterText);
+
+      const matchesType = filterType === "" || item.type === filterType;
+      return matchesText && matchesType;
+    });
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-xl transition duration-300";
+
+      // ✅ Collect images
+      const images = [];
+      if (item.image1) images.push(item.image1);
+      if (item.image2) images.push(item.image2);
+      if (images.length === 0 && item.image) images.push(item.image);
+      if (images.length === 0) images.push("https://via.placeholder.com/400x200?text=No+Image");
+
+      // Build Swiper slides
+      const slides = images.map(src => `
+        <div class="swiper-slide">
+          <img src="${src}" alt="${item.acronym}"
+               class="w-full h-48 object-cover bg-gray-200"
+               onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+        </div>
+      `).join("");
+
+      // Unique swiper ID for each card
+      const swiperId = `swiper-${item.acronym.replace(/\s+/g, '-')}`;
+
+      card.innerHTML = `
+        <div class="swiper ${swiperId} h-48">
+          <div class="swiper-wrapper">
+            ${slides}
+          </div>
+          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev"></div>
+          <div class="swiper-pagination"></div>
+        </div>
+        <div class="p-5">
+          <h2 class="text-xl font-bold text-gray-800">${item.acronym}</h2>
+          ${item.fullForm ? `<p class="text-gray-600 italic">${item.fullForm}</p>` : ""}
+          <p class="text-sm text-gray-500 mt-2"><strong>Type:</strong> ${item.type}</p>
+          <p class="mt-4 text-gray-700">${item.description}</p>
+        </div>
+      `;
+      container.appendChild(card);
+
+      // ✅ Initialize Swiper
+      new Swiper(`.${swiperId}`, {
+        loop: true,
+        pagination: {
+          el: `.${swiperId} .swiper-pagination`,
+          clickable: true,
+        },
+        navigation: {
+          nextEl: `.${swiperId} .swiper-button-next`,
+          prevEl: `.${swiperId} .swiper-button-prev`,
+        },
+      });
+    });
+  }
+
+  // Event listeners
+  document.getElementById("searchInput").addEventListener("input", e => {
+    initDictionary(e.target.value.toLowerCase(), document.getElementById("filterType").value);
+  });
+  document.getElementById("filterType").addEventListener("change", e => {
+    initDictionary(document.getElementById("searchInput").value.toLowerCase(), e.target.value);
+  });
+
+  // Initialize dictionary display
+  initDictionary();
+</script>
+
+
+  <!-- Footer -->
+  <footer class="bg-blue-700 text-white text-center p-4 mt-10 shadow-inner">
+    © 2025 AIM Dictionary. All rights reserved by Paul Michael Agustin.
+  </footer>
+
+
+</body>
+</html>
